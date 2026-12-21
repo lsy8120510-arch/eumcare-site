@@ -149,6 +149,9 @@ footer{background:var(--deep);color:var(--sub);padding:64px 0 32px;font-size:15p
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;transition:.25s;pointer-events:none;z-index:200}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -357,6 +360,18 @@ function frame(){t++;cx.clearRect(0,0,W,H);
  if(!still)requestAnimationFrame(frame)}
 init();frame();
 const seedRO=new ResizeObserver(()=>{size();if(still)frame()});seedRO.observe(hero);
+}
+</script>
+
+<script>
+{
+const els=[...document.querySelectorAll('.hero .pill,.hero h1,.hero p,.hero .btn-pri,main section:not(.hero) .kicker,main section:not(.hero) h2,main section:not(.hero) .lead')];
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const groups=new Map();
+ els.forEach(e=>{const sec=e.closest('section');const i=groups.get(sec)||0;groups.set(sec,i+1);e.style.transitionDelay=(i*0.12)+'s';e.classList.add('rv')});
+ const revealIO=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');revealIO.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.1});
+ els.forEach(e=>revealIO.observe(e));
+}
 }
 </script>
 </body>
